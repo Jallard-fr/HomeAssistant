@@ -1,0 +1,83 @@
+##############################################################
+# Tableau de bord Énergie — style Iron Man / JARVIS
+# Auteur: STARK INDUSTRIES / Home Assistant
+#
+# Pré-requis :
+#   1. Copier www/iron-man-energy/iron-man-energy-card.js
+#      dans votre dossier config/www/iron-man-energy/
+#   2. Ajouter la ressource dans configuration.yaml :
+#        lovelace:
+#          resources:
+#            - url: /local/iron-man-energy/iron-man-energy-card.js
+#              type: module
+#      OU via l'UI : Paramètres > Tableaux de bord > Ressources
+#
+# Entités utilisées :
+#   sensor.0xa4c1386a0de5ceb2_power_b   — puissance solaire (W)
+#   sensor.import_edf                   — import réseau (W)
+#   sensor.surproduction                — export réseau (W)
+#   sensor.ecu_215000046464_today_energy— production jour (kWh)
+#   automation.auto_clim                — état climatisation
+#   input_boolean.autoclim              — interrupteur clim
+##############################################################
+
+type: sections
+max_columns: 4
+title: Énergie
+path: energie
+icon: mdi:lightning-bolt
+
+header:
+  card:
+    type: markdown
+    text_only: true
+    content: |-
+      # Bonjour {{ user }}
+      Bienvenue sur ton interface de gestion d'énergie de la maison ✨
+
+visible:
+  - user: d70348fe8a2b4afea278cb4a4b2679af
+  - user: e93b520dbc1a4c1c8a5665971712bbc3
+  - user: d4f519230b094991a1e5d2d75f5b494b
+
+sections:
+
+  # ── Section principale : flux d'énergie Iron Man ────────────────────────
+  - type: grid
+    cards:
+      - type: heading
+        heading: "⚡ SYSTÈME ÉNERGIE"
+        heading_style: title
+        icon: mdi:lightning-bolt
+
+      # Carte Iron Man principale — flux animé solaire / maison / réseau
+      - type: custom:iron-man-energy-card
+        title: "STARK INDUSTRIES — ÉNERGIE"
+        solar_entity: sensor.0xa4c1386a0de5ceb2_power_b
+        import_entity: sensor.import_edf
+        export_entity: sensor.surproduction
+        solar_today_entity: sensor.ecu_215000046464_today_energy
+        clim_entity: automation.auto_clim
+        # clim_power_entity: sensor.ma_clim_power  # décommenter si dispo
+        max_solar: 3500         # capacité crête de l'installation (W)
+        max_daily_kwh: 20       # max production journalière estimée (kWh)
+        grid_options:
+          columns: 12
+          rows: auto
+
+  # ── Section automatisations ─────────────────────────────────────────────
+  - type: grid
+    cards:
+      - type: heading
+        heading: "Automatisations"
+        icon: mdi:robot
+
+      - type: tile
+        entity: input_boolean.autoclim
+        name: AutoClim
+
+      - type: tile
+        entity: automation.auto_clim
+        name: Auto Clim
+
+cards: []
